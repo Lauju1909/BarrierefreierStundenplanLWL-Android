@@ -1,6 +1,6 @@
 {
   "appId": "de.lwl.stundenplan",
-  "appName": "Barrierefreies WebUntis",
+  "appName": "Barrierefreies Untis",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
