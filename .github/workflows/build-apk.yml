@@ -105,6 +105,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Setup Gradle (with Dependency Cache)
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install Rust Toolchain & Android NDK Targets
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -131,7 +134,18 @@ jobs:
       - name: Build Signed Release APK with Gradle
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon
+          for attempt in 1 2 3; do
+            echo "Gradle assembleRelease (Versuch $attempt/3)..."
+            if ./gradlew assembleRelease --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              DELAY=$((attempt * 20))
+              echo "Gradle-Build fehlgeschlagen (z. B. Maven-Rate-Limit), warte ${DELAY}s vor erneutem Versuch..."
+              sleep "$DELAY"
+            fi
+          done
+          exit 1
 
       - name: Sign & Verify Release APK (V1 + V2 + V3 F-Droid / Play Protect Standard)
         run: |
